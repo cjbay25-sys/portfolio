@@ -1,0 +1,26 @@
+﻿@model List<portfolio.Models.Course>
+@{ ViewData["Title"] = "Editor: Courses"; }
+
+<h1>Editor: Courses</h1>
+
+<p><a asp-action="Create" class="btn btn-success">Add course</a></p>
+
+<table class="table">
+    <thead>
+        <tr><th>Code</th><th>Title</th><th>Units</th><th></th></tr>
+    </thead>
+    <tbody>
+    @foreach (var c in Model)
+    {
+        <tr>
+            <td>@c.Code</td>
+            <td>@c.Title</td>
+            <td>@c.Units</td>
+            <td>
+                <a asp-action="Edit" asp-route-id="@c.CourseId">Edit</a> |
+                <a asp-action="Delete" asp-route-id="@c.CourseId">Delete</a>
+            </td>
+        </tr>
+    }
+    </tbody>
+</table>

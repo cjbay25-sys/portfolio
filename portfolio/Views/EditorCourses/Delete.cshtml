@@ -1,0 +1,13 @@
+﻿@model portfolio.Models.Course
+@{ ViewData["Title"] = "Delete course"; }
+
+<h1>Delete course</h1>
+
+<div asp-validation-summary="ModelOnly" class="text-danger"></div>
+
+<p>Are you sure you want to delete <strong>@Model.Code: @Model.Title</strong>?</p>
+
+<form method="post">
+    <button type="submit" class="btn btn-danger">Delete</button>
+    <a asp-action="Index" class="btn btn-link">Cancel</a>
+</form>

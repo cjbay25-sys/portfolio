@@ -3,6 +3,8 @@ var builder = WebApplication.CreateBuilder(args);
 // Add services to the container.
 builder.Services.AddControllersWithViews();
 builder.Services.AddScoped<portfolio.Data.CourseRepository>();
+builder.Services.AddScoped<portfolio.Data.ProjectImageRepository>();
+builder.Services.AddScoped<portfolio.Data.ProjectRepository>();
 var app = builder.Build();
 
 // Configure the HTTP request pipeline.

@@ -14,7 +14,7 @@
         {
             <tr>
                 <td>@c.Code</td>
-                <td>@c.Title</td>
+                <td><a asp-action="Details" asp-route-id="@c.CourseId">@c.Title</a></td>
                 <td>@c.Units</td>
             </tr>
         }

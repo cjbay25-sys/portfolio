@@ -24,9 +24,20 @@
                             <a class="nav-link text-dark" asp-area="" asp-controller="Home" asp-action="Index">Home</a>
                         </li>
                         <li class="nav-item">
+                            <a class="nav-link text-dark" asp-area="" asp-controller="Courses" asp-action="Index">Courses</a>
+                        </li>
+                        <li class="nav-item">
                             <a class="nav-link text-dark" asp-area="" asp-controller="Home" asp-action="Privacy">Privacy</a>
                         </li>
                     </ul>
+                    @if (Context.Request.Path.StartsWithSegments("/Editor"))
+                    {
+                        <a class="btn btn-outline-secondary btn-sm" asp-controller="Courses" asp-action="Index">Switch to Viewer</a>
+                    }
+                    else
+                    {
+                        <a class="btn btn-outline-primary btn-sm" asp-controller="EditorCourses" asp-action="Index">Switch to Editor</a>
+                    }
                 </div>
             </div>
         </nav>
