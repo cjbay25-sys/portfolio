@@ -1,0 +1,18 @@
+﻿@{
+    int code = ViewBag.Code;
+    ViewData["Title"] = code == 404 ? "Page not found" : "Error " + code;
+}
+
+<div class="text-center mt-5">
+    @if (code == 404)
+    {
+        <h1 class="display-4">404</h1>
+        <p class="lead">We couldn't find that page, project or course.</p>
+    }
+    else
+    {
+        <h1 class="display-4">@code</h1>
+        <p class="lead">Something went wrong with that request.</p>
+    }
+    <a asp-controller="Courses" asp-action="Index" class="btn btn-primary">Back to courses</a>
+</div>

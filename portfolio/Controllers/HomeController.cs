@@ -1,25 +1,32 @@
+using System.Diagnostics;
 using Microsoft.AspNetCore.Mvc;
 using portfolio.Models;
-using System.Diagnostics;
 
-namespace portfolio.Controllers
+namespace portfolio.Controllers;
+
+public class HomeController : Controller
 {
-    public class HomeController : Controller
+    public IActionResult Index()
     {
-        public IActionResult Index()
-        {
-            return View();
-        }
+        return View();
+    }
 
-        public IActionResult Privacy()
-        {
-            return View();
-        }
+    public IActionResult Privacy()
+    {
+        return View();
+    }
 
-        [ResponseCache(Duration = 0, Location = ResponseCacheLocation.None, NoStore = true)]
-        public IActionResult Error()
-        {
-            return View(new ErrorViewModel { RequestId = Activity.Current?.Id ?? HttpContext.TraceIdentifier });
-        }
+    [ResponseCache(Duration = 0, Location = ResponseCacheLocation.None, NoStore = true)]
+    public IActionResult Error()
+    {
+        return View(new ErrorViewModel { RequestId = Activity.Current?.Id ?? HttpContext.TraceIdentifier });
+    }
+
+    // Shown for 404 and other status codes
+    public IActionResult Status(int code)
+    {
+        Response.StatusCode = code;
+        ViewBag.Code = code;
+        return View();
     }
 }

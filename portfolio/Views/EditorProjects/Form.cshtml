@@ -1,0 +1,73 @@
+﻿@model portfolio.Models.ProjectFormViewModel
+@{
+    var isNew = Model.ProjectId == 0;
+    ViewData["Title"] = isNew ? "Add project" : "Edit project";
+}
+
+<h1>@ViewData["Title"]</h1>
+
+<form method="post" id="projectForm">
+    <div asp-validation-summary="ModelOnly" class="alert alert-danger"></div>
+    <input type="hidden" asp-for="ProjectId" />
+
+    <div class="mb-3">
+        <label asp-for="CourseId" class="form-label">Course</label>
+        <select asp-for="CourseId" class="form-select"
+                asp-items="(SelectList)ViewBag.Courses">
+            <option value="">-- choose a course --</option>
+        </select>
+        <span asp-validation-for="CourseId" class="text-danger"></span>
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="Title" class="form-label"></label>
+        <input asp-for="Title" class="form-control" />
+        <span asp-validation-for="Title" class="text-danger"></span>
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="Description" class="form-label"></label>
+        <textarea asp-for="Description" class="form-control" rows="3"></textarea>
+        <span asp-validation-for="Description" class="text-danger"></span>
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="DateCompleted" class="form-label">Date completed</label>
+        <input asp-for="DateCompleted" class="form-control" />
+        <span asp-validation-for="DateCompleted" class="text-danger"></span>
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="VideoUrl" class="form-label">YouTube link (optional)</label>
+        <input asp-for="VideoUrl" class="form-control" />
+        <span asp-validation-for="VideoUrl" class="text-danger"></span>
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="ImageUrlsText" class="form-label"></label>
+        <textarea asp-for="ImageUrlsText" class="form-control" rows="6"></textarea>
+        <span asp-validation-for="ImageUrlsText" class="text-danger"></span>
+        <span id="imageUrlsError" class="text-danger"></span>
+    </div>
+
+    <button type="submit" class="btn btn-primary">Save</button>
+    <a asp-action="Index" class="btn btn-link">Cancel</a>
+</form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script>
+        // Browser-side check of each image URL, one line at a time
+        document.getElementById('projectForm').addEventListener('submit', function (e) {
+            var re = /^https?:\/\/\S+\.(jpg|jpeg|png|gif|webp)(\?\S*)?$/i;
+            var lines = document.getElementById('ImageUrlsText').value.split('\n');
+            var msg = '';
+            for (var i = 0; i < lines.length; i++) {
+                var line = lines[i].trim();
+                if (line && !re.test(line)) { msg = 'Line ' + (i + 1) + ' is not a valid image URL.'; break; }
+            }
+            document.getElementById('imageUrlsError').textContent = msg;
+            if (msg) e.preventDefault();
+        });
+    </script>
+}
