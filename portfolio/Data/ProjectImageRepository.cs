@@ -81,7 +81,7 @@ public class ProjectImageRepository
         cmd.Parameters.AddWithValue("url", url);
         await cmd.ExecuteNonQueryAsync();
     }
-
+     
     public async Task DeleteByProjectAsync(NpgsqlConnection conn, NpgsqlTransaction tx, int projectId)
     {
         await using var cmd = new NpgsqlCommand(

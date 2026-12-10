@@ -1,17 +1,33 @@
+
+using Microsoft.AspNetCore.Authentication.Cookies;
+
 var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddControllersWithViews();
+
 builder.Services.AddScoped<portfolio.Data.CourseRepository>();
-builder.Services.AddScoped<portfolio.Data.ProjectImageRepository>();
 builder.Services.AddScoped<portfolio.Data.ProjectRepository>();
+builder.Services.AddScoped<portfolio.Data.ProjectImageRepository>();
+
+builder.Services.AddAuthentication(
+    CookieAuthenticationDefaults.AuthenticationScheme
+)
+.AddCookie(options =>
+{
+    options.LoginPath = "/Account/Login";
+    options.AccessDeniedPath = "/Account/Login";
+    options.ExpireTimeSpan = TimeSpan.FromHours(2);
+    options.SlidingExpiration = true;
+});
+
+builder.Services.AddAuthorization();
 
 var app = builder.Build();
 
-// Friendly page for anything unexpected (in every environment, so you can demo it)
 app.UseExceptionHandler("/Home/Error");
-
-// Friendly page for 404 and other status codes
-app.UseStatusCodePagesWithReExecute("/Home/Status", "?code={0}");
+app.UseStatusCodePagesWithReExecute(
+    "/Home/Status", "?code={0}"
+);
 
 if (!app.Environment.IsDevelopment())
 {
@@ -20,13 +36,15 @@ if (!app.Environment.IsDevelopment())
 
 app.UseHttpsRedirection();
 app.UseRouting();
+
+app.UseAuthentication();
 app.UseAuthorization();
 
 app.MapStaticAssets();
 
 app.MapControllerRoute(
     name: "default",
-    pattern: "{controller=Home}/{action=Index}/{id?}")
-    .WithStaticAssets();
+    pattern: "{controller=Home}/{action=Index}/{id?}"
+).WithStaticAssets();
 
 app.Run();

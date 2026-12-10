@@ -1,4 +1,6 @@
-﻿using System.Text.RegularExpressions;
+﻿
+using System.Text.RegularExpressions;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using Npgsql;
@@ -7,17 +9,20 @@ using portfolio.Models;
 
 namespace portfolio.Controllers;
 
+[Authorize]
 [Route("Editor/Projects")]
 public class EditorProjectsController : Controller
 {
-    // Regex #3: each image URL, checked line by line
     private static readonly Regex ImageUrlRegex =
-        new(@"^https?://\S+\.(jpg|jpeg|png|gif|webp)(\?\S*)?$", RegexOptions.IgnoreCase);
+        new(@"^https?://\S+\.(jpg|jpeg|png|gif|webp)(\?\S*)?$",
+            RegexOptions.IgnoreCase);
 
     private readonly ProjectRepository _projects;
     private readonly CourseRepository _courses;
 
-    public EditorProjectsController(ProjectRepository projects, CourseRepository courses)
+    public EditorProjectsController(
+        ProjectRepository projects,
+        CourseRepository courses)
     {
         _projects = projects;
         _courses = courses;
@@ -25,37 +30,56 @@ public class EditorProjectsController : Controller
 
     private async Task LoadCoursesAsync(int? selected = null)
     {
-        ViewBag.Courses = new SelectList(await _courses.GetAllAsync(), "CourseId", "Code", selected);
+        ViewBag.Courses = new SelectList(
+            await _courses.GetAllAsync(),
+            "CourseId",
+            "Code",
+            selected
+        );
     }
 
-    // Split the textarea into lines and check each one with Regex.IsMatch.
-    // Returns the cleaned list of URLs; adds an error to ModelState for each bad line.
     private List<string> ReadImageUrls(string? text)
     {
         var urls = new List<string>();
         var lines = (text ?? "").Split('\n');
+
         for (int i = 0; i < lines.Length; i++)
         {
             var line = lines[i].Trim();
-            if (line.Length == 0) continue;
+
+            if (line.Length == 0)
+                continue;
+
             if (!ImageUrlRegex.IsMatch(line))
-                ModelState.AddModelError("ImageUrlsText",
-                    $"Line {i + 1} is not a valid image URL (it must start with http:// or https:// and end in .jpg, .png, .gif or .webp).");
+            {
+                ModelState.AddModelError(
+                    "ImageUrlsText",
+                    $"Line {i + 1} is not a valid image URL."
+                );
+            }
             else
+            {
                 urls.Add(line);
+            }
         }
+
         return urls;
     }
 
-    private static Project ToProject(ProjectFormViewModel vm) => new()
+    private static Project ToProject(ProjectFormViewModel vm)
     {
-        ProjectId = vm.ProjectId,
-        CourseId = vm.CourseId,
-        Title = vm.Title.Trim(),
-        Description = string.IsNullOrWhiteSpace(vm.Description) ? null : vm.Description.Trim(),
-        VideoUrl = string.IsNullOrWhiteSpace(vm.VideoUrl) ? null : vm.VideoUrl.Trim(),
-        DateCompleted = vm.DateCompleted
-    };
+        return new Project
+        {
+            ProjectId = vm.ProjectId,
+            CourseId = vm.CourseId,
+            Title = vm.Title.Trim(),
+            Description = string.IsNullOrWhiteSpace(vm.Description)
+                ? null : vm.Description.Trim(),
+            VideoUrl = string.IsNullOrWhiteSpace(vm.VideoUrl)
+                ? null : vm.VideoUrl.Trim(),
+            DateCompleted = vm.DateCompleted
+        };
+    }
 
     [HttpGet("")]
     public async Task<IActionResult> Index()
@@ -71,22 +95,29 @@ public class EditorProjectsController : Controller
     }
 
     [HttpPost("Create")]
+    [ValidateAntiForgeryToken]
     public async Task<IActionResult> Create(ProjectFormViewModel vm)
     {
         var urls = ReadImageUrls(vm.ImageUrlsText);
+
         if (ModelState.IsValid)
         {
             try
             {
-                // ONE transaction: the project and all its images, or nothing.
-                await _projects.AddWithImagesAsync(ToProject(vm), urls);
+                await _projects.AddWithImagesAsync(
+                    ToProject(vm), urls
+                );
+
                 return RedirectToAction(nameof(Index));
             }
             catch (PostgresException ex)
             {
-                ModelState.AddModelError("", DbErrors.Describe(ex));
+                ModelState.AddModelError(
+                    "", DbErrors.Describe(ex)
+                );
             }
         }
+
         await LoadCoursesAsync(vm.CourseId);
         return View("Form", vm);
     }
@@ -95,7 +126,9 @@ public class EditorProjectsController : Controller
     public async Task<IActionResult> Edit(int id)
     {
         var p = await _projects.GetByIdAsync(id);
-        if (p == null) return NotFound();
+
+        if (p == null)
+            return NotFound();
 
         var vm = new ProjectFormViewModel
         {
@@ -105,32 +138,46 @@ public class EditorProjectsController : Controller
             Description = p.Description,
             VideoUrl = p.VideoUrl,
             DateCompleted = p.DateCompleted,
-            ImageUrlsText = string.Join("\n", p.Images.Select(i => i.ImageUrl))
+            ImageUrlsText = string.Join(
+                "\n", p.Images.Select(i => i.ImageUrl)
+            )
         };
+
         await LoadCoursesAsync(p.CourseId);
         return View("Form", vm);
     }
 
     [HttpPost("Edit/{id:int}")]
-    public async Task<IActionResult> Edit(int id, ProjectFormViewModel vm)
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> Edit(
+        int id, ProjectFormViewModel vm)
     {
-        if (id != vm.ProjectId) return NotFound();
-        if (await _projects.GetByIdAsync(id) == null) return NotFound();
+        if (id != vm.ProjectId)
+            return NotFound();
+
+        if (await _projects.GetByIdAsync(id) == null)
+            return NotFound();
 
         var urls = ReadImageUrls(vm.ImageUrlsText);
+
         if (ModelState.IsValid)
         {
             try
             {
-                // ONE transaction: update the project and replace its images.
-                await _projects.UpdateWithImagesAsync(ToProject(vm), urls);
+                await _projects.UpdateWithImagesAsync(
+                    ToProject(vm), urls
+                );
+
                 return RedirectToAction(nameof(Index));
             }
             catch (PostgresException ex)
             {
-                ModelState.AddModelError("", DbErrors.Describe(ex));
+                ModelState.AddModelError(
+                    "", DbErrors.Describe(ex)
+                );
             }
         }
+
         await LoadCoursesAsync(vm.CourseId);
         return View("Form", vm);
     }
@@ -139,15 +186,22 @@ public class EditorProjectsController : Controller
     public async Task<IActionResult> Delete(int id)
     {
         var p = await _projects.GetByIdAsync(id);
-        if (p == null) return NotFound();
+
+        if (p == null)
+            return NotFound();
+
         return View(p);
     }
 
     [HttpPost("Delete/{id:int}")]
+    [ValidateAntiForgeryToken]
     public async Task<IActionResult> DeleteConfirmed(int id)
     {
         var p = await _projects.GetByIdAsync(id);
-        if (p == null) return NotFound();
+
+        if (p == null)
+            return NotFound();
+
         try
         {
             await _projects.DeleteAsync(id);
@@ -155,7 +209,10 @@ public class EditorProjectsController : Controller
         }
         catch (PostgresException ex)
         {
-            ModelState.AddModelError("", DbErrors.Describe(ex));
+            ModelState.AddModelError(
+                "", DbErrors.Describe(ex)
+            );
+
             return View("Delete", p);
         }
     }

@@ -1,8 +1,64 @@
-﻿@{
-    ViewData["Title"] = "Home Page";
+﻿
+@{
+    ViewData["Title"] = "Home";
 }
 
-<div class="text-center">
-    <h1 class="display-4">Welcome</h1>
-    <p>Learn about <a href="https://learn.microsoft.com/aspnet/core">building Web apps with ASP.NET Core</a>.</p>
+<div class="py-5 text-center">
+    <p style="color:#00f5ff; letter-spacing:4px; font-weight:700;">
+        SYSTEM ONLINE // PORTFOLIO DATABASE
+    </p>
+
+    <h1 style="font-size:clamp(2.3rem, 7vw, 4.5rem); margin-top:25px;">
+        WELCOME TO THE
+        <span style="color:#00f5ff;">FUTURE.</span>
+    </h1>
+
+    <p class="mx-auto" style="max-width:650px; color:#91a0b8; line-height:1.9;">
+        Explore my academic journey, courses, and projects.
+        A digital collection of my work, skills, and achievements.
+    </p>
+
+    <div class="d-flex justify-content-center gap-3 flex-wrap mt-4">
+        <a asp-controller="Courses" asp-action="Index"
+           class="btn btn-primary">
+            EXPLORE COURSES
+        </a>
+
+        <a asp-controller="Account" asp-action="Login"
+           class="btn btn-outline-primary">
+            EDITOR LOGIN
+        </a>
+    </div>
+</div>
+
+<div class="row g-4 mt-4">
+    <div class="col-md-4">
+        <div class="card h-100 p-4">
+            <h2 style="color:#00f5ff;">01 / COURSES</h2>
+            <p class="text-muted">
+                Browse the courses and subjects in my academic journey.
+            </p>
+            <a asp-controller="Courses" asp-action="Index">View courses →</a>
+        </div>
+    </div>
+
+    <div class="col-md-4">
+        <div class="card h-100 p-4">
+            <h2 style="color:#b44cff;">02 / PROJECTS</h2>
+            <p class="text-muted">
+                Explore the projects and activities completed throughout my studies.
+            </p>
+            <a asp-controller="Courses" asp-action="Index">Explore work →</a>
+        </div>
+    </div>
+
+    <div class="col-md-4">
+        <div class="card h-100 p-4">
+            <h2 style="color:#ff3cac;">03 / DATABASE</h2>
+            <p class="text-muted">
+                A portfolio powered by ASP.NET Core MVC and PostgreSQL.
+            </p>
+            <span style="color:#00f5ff;">SYSTEM STATUS: ONLINE</span>
+        </div>
+    </div>
 </div>

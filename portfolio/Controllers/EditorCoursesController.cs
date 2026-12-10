@@ -1,10 +1,13 @@
-﻿using Microsoft.AspNetCore.Mvc;
+﻿
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
 using Npgsql;
 using portfolio.Data;
 using portfolio.Models;
 
 namespace portfolio.Controllers;
 
+[Authorize]
 [Route("Editor/Courses")]
 public class EditorCoursesController : Controller
 {
@@ -28,9 +31,12 @@ public class EditorCoursesController : Controller
     }
 
     [HttpPost("Create")]
+    [ValidateAntiForgeryToken]
     public async Task<IActionResult> Create(Course c)
     {
-        if (!ModelState.IsValid) return View("Form", c);
+        if (!ModelState.IsValid)
+            return View("Form", c);
+
         try
         {
             await _courses.AddAsync(c);
@@ -47,15 +53,23 @@ public class EditorCoursesController : Controller
     public async Task<IActionResult> Edit(int id)
     {
         var course = await _courses.GetByIdAsync(id);
-        if (course == null) return NotFound();
+
+        if (course == null)
+            return NotFound();
+
         return View("Form", course);
     }
 
     [HttpPost("Edit/{id:int}")]
+    [ValidateAntiForgeryToken]
     public async Task<IActionResult> Edit(int id, Course c)
     {
-        if (id != c.CourseId) return NotFound();
-        if (!ModelState.IsValid) return View("Form", c);
+        if (id != c.CourseId)
+            return NotFound();
+
+        if (!ModelState.IsValid)
+            return View("Form", c);
+
         try
         {
             await _courses.UpdateAsync(c);
@@ -72,15 +86,22 @@ public class EditorCoursesController : Controller
     public async Task<IActionResult> Delete(int id)
     {
         var course = await _courses.GetByIdAsync(id);
-        if (course == null) return NotFound();
+
+        if (course == null)
+            return NotFound();
+
         return View(course);
     }
 
     [HttpPost("Delete/{id:int}")]
+    [ValidateAntiForgeryToken]
     public async Task<IActionResult> DeleteConfirmed(int id)
     {
         var course = await _courses.GetByIdAsync(id);
-        if (course == null) return NotFound();
+
+        if (course == null)
+            return NotFound();
+
         try
         {
             await _courses.DeleteAsync(id);
