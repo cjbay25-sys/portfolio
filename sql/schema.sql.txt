@@ -1,0 +1,32 @@
+create table portfolio.course (
+  course_id  int generated always as identity,
+  code       varchar(15)  not null,
+  title      varchar(100) not null,
+  units      smallint     not null,
+  constraint pk_course       primary key (course_id),
+  constraint uq_course_code  unique (code),
+  constraint ck_course_units check (units between 1 and 6)
+);
+
+create table portfolio.project (
+  project_id     int generated always as identity,
+  course_id      int          not null,
+  title          varchar(100) not null,
+  description    text,
+  video_url      varchar(200),
+  date_completed date,
+  constraint pk_project        primary key (project_id),
+  constraint fk_project_course foreign key (course_id)
+      references portfolio.course (course_id) on delete restrict
+);
+
+create table portfolio.project_image (
+  image_id   int generated always as identity,
+  project_id int          not null,
+  image_url  varchar(500) not null,
+  constraint pk_project_image     primary key (image_id),
+  constraint fk_image_project     foreign key (project_id)
+      references portfolio.project (project_id) on delete cascade,
+  constraint uq_image_per_project unique (project_id, image_url),
+  constraint ck_image_url         check (image_url ~* '^https?://')
+);

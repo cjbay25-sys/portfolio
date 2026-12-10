@@ -1,0 +1,22 @@
+﻿@model List<portfolio.Models.Course>
+@{
+    ViewData["Title"] = "Courses";
+}
+
+<h1>Courses</h1>
+
+<table class="table">
+    <thead>
+        <tr><th>Code</th><th>Title</th><th>Units</th></tr>
+    </thead>
+    <tbody>
+        @foreach (var c in Model)
+        {
+            <tr>
+                <td>@c.Code</td>
+                <td>@c.Title</td>
+                <td>@c.Units</td>
+            </tr>
+        }
+    </tbody>
+</table>
